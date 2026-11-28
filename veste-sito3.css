@@ -71,6 +71,12 @@ html[data-veste="sito3"] .s3-filtri button:hover{border-color:var(--s3-grigio);c
 html[data-veste="sito3"] .s3-filtri button[aria-pressed="true"]{background:var(--s3-testo);border-color:var(--s3-testo);color:#fff}
 
 /* ── in evidenza: segnalazione e ultima notizia ── */
+/* avviso delle feste sotto la ricerca (28/11/2026, proposta A): si vede solo nelle date di FESTE, in veste-sito3.js */
+html[data-veste="sito3"] .s3-feste{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:22px;background:var(--s3-bianco);border:1.5px solid var(--s3-linea);border-left:6px solid var(--s3-arancio);border-radius:16px;padding:14px 18px;max-width:760px}
+html[data-veste="sito3"] .s3-feste-ic{width:42px;height:42px;border-radius:12px;background:var(--s3-arancio-chiaro);color:var(--s3-arancio-scuro);display:grid;place-items:center}
+html[data-veste="sito3"] .s3-feste-ic svg{width:24px;height:24px}
+html[data-veste="sito3"] .s3-feste strong{display:block;font:700 20px/1.15 "Barlow Condensed",Barlow,sans-serif;color:var(--s3-testo)}
+html[data-veste="sito3"] .s3-feste small{display:block;margin-top:3px;font:400 14.5px/1.4 Barlow,sans-serif;color:var(--s3-grigio)}
 html[data-veste="sito3"] .s3-evidenza{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
 html[data-veste="sito3"] .s3-evidenza[hidden]{display:none}
 html[data-veste="sito3"] .s3-segnala,html[data-veste="sito3"] .s3-notizia{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border-radius:18px;padding:20px 22px;text-align:left;font:inherit;cursor:pointer}

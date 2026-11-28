@@ -49,8 +49,8 @@ const DA_SALVARE = [
   'Formedil_Padova_Positivo_colori.png',
   // la veste grafica (14/09/2026): ?v= deve essere lo stesso di index.html,
   // perché per questi file la copia si cerca con la query
-  'veste-sito3.css?v=25',
-  'veste-sito3.js?v=26',
+  'veste-sito3.css?v=26',
+  'veste-sito3.js?v=27',
   'img/sito/logo-formedil-padova.png',
 ];
 

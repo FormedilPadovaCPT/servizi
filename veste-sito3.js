@@ -72,6 +72,8 @@
     notizie: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     telegram: '<path d="M21 4 3 11l6.5 2.2L12 20l3.2-4.6L20 19z"/><path d="m9.5 13.2 6-4.7"/>',
     cerca: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    /* il calendario con la stellina dell'avviso delle feste (28/11/2026) */
+    feste: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.8.9 1.9 2 .3-1.45 1.4.35 2L12 17.5l-1.8.9.35-2-1.45-1.4 2-.3z"/>',
     telefono: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
     email: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
     sede: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
@@ -206,6 +208,32 @@
     if (home && !home.classList.contains('active')) { vai('home'); setTimeout(go, 80) } else go()
   }
 
+  /* ── avviso delle feste (28/11/2026, proposta A scelta dall'utente) ──
+     Un riquadro sotto la ricerca con la chiusura dell'ufficio. Si accende e si spegne
+     da solo con le date (giorno sull'ora di Roma). Solo nella home: nel modo «blocco»
+     la home non c'è, quindi nei moduli dentro il sito dello studio grafico non compare.
+     Proposte in 5_MEDIA/PUBBLICAZIONI/2026_11_Natale-portale-servizi/.
+     ⚠️ L'ufficio lavora dal lunedì al giovedì: chiuso fino al 7 gennaio compreso vuol
+     dire che si riapre LUNEDÌ 11. La frase per le urgenze non c'è: la decide l'ufficio.
+     FESTE: inizio */
+  var FESTE = {
+    dal: '2026-11-27',
+    al: '2027-01-07',
+    titolo: 'Chiusi per le feste dal 24 dicembre al 7 gennaio',
+    testo: "I moduli si possono mandare anche in quei giorni: li leggiamo da lunedì 11 gennaio. Buone Feste da tutta l'Area!",
+  }
+  function giornoRoma(d) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date())
+  }
+  function inFeste(d) { var g = giornoRoma(d); return g >= FESTE.dal && g <= FESTE.al }
+  /* FESTE: fine */
+  function avvisoFeste() {
+    var a = el('div', 's3-feste'); a.setAttribute('role', 'note')
+    var ic = el('span', 's3-feste-ic'); ic.appendChild(icona('feste')); a.appendChild(ic)
+    var t = el('span'); t.appendChild(el('strong', null, FESTE.titolo)); t.appendChild(el('small', null, FESTE.testo)); a.appendChild(t)
+    return a
+  }
+
   /* ── home ── */
   var righe = [], stato = { sit: 'tutti', testo: '' }
   function home() {
@@ -237,6 +265,7 @@
     })
     ap.appendChild(filtri)
     h.appendChild(ap)
+    if (inFeste()) h.appendChild(avvisoFeste())
 
     // in evidenza
     var ev = el('section', 's3-evidenza'); ev.setAttribute('aria-label', 'In evidenza')
