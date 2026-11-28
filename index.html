@@ -5705,6 +5705,17 @@ async function submitForm(formId, prefix, buildPayload, idPrefix) {
         okBox.scrollIntoView({ behavior: 'smooth' });
         return;
       }
+      /* (28/11/2026) chiusura natalizia: dal 21/12 al 07/01 niente «a breve», si dice quando
+         si riprende. Stesse date di supabase/functions/portale-richieste/chiusura.js della
+         segreteria (la ricevuta per mail); l'ufficio lavora lun-gio, quindi si riapre lunedì 11. */
+      const giornoRoma = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const chiusoUfficio = giornoRoma >= '2026-12-21' && giornoRoma <= '2027-01-07';
+      const presaInCarico = chiusoUfficio
+        ? '<br>L\'ufficio è chiuso per le festività e la prende in carico da lunedì 11 gennaio.'
+        : '<br>L\'ufficio la prende in carico a breve.';
+      if (chiusoUfficio) okBox.querySelectorAll('p:not(.ricevuta)').forEach((x) => {
+        x.textContent = x.textContent.replace('Sarete contattati a breve.', 'L\'ufficio è chiuso per le festività: sarete contattati dalla riapertura di lunedì 11 gennaio.');
+      });
       const p = okBox.querySelector('.ricevuta') || okBox.insertBefore(
         Object.assign(document.createElement('p'), { className: 'ricevuta' }),
         okBox.querySelector('button'));
@@ -5714,7 +5725,7 @@ async function submitForm(formId, prefix, buildPayload, idPrefix) {
         ? '<strong>Richiesta ricevuta.</strong>'
           + (dove ? '<br>Il numero di pratica ti arriverà con l\'email di conferma a <strong>' + dove + '</strong>: '
                   + 'se non arriva entro un\'ora chiamaci allo ' + TEL_UFFICIO + '.'
-                  : '<br>L\'ufficio la prende in carico a breve.')
+                  : presaInCarico)
         : '<strong>Richiesta registrata'
           + (esito.progressivo ? ' con il n° ' + esito.progressivo : '') + '.</strong>'
           + (dove ? '<br>Riceverai una email di conferma a <strong>' + dove + '</strong>: '
