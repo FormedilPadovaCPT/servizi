@@ -1220,7 +1220,7 @@
           <div class="iscr-fascia" id="card-iscrizioni-fascia" hidden></div>
           <span class="sc-icon">🎓</span>
           <div class="sc-title">Corsi e incontri aperti</div>
-          <div class="sc-desc">Le lezioni dei progetti finanziati e gli incontri a cui ci si puo&#768; iscrivere adesso. Per le imprese sono gratuiti.</div>
+          <div class="sc-desc">Le lezioni dei progetti finanziati e gli incontri a cui ci si puo&#768; iscrivere adesso.</div>
           <span class="sc-tag free">Iscrizione online</span>
           <span class="sc-arrow">&#8594;</span>
         </div>
@@ -3479,7 +3479,7 @@
       <button class="btn-back" onclick="showPage('home')">&#8592; Torna alla home</button>
       <div class="form-header">
         <h2>Corsi e incontri aperti</h2>
-        <p>Quello a cui ci si pu&ograve; iscrivere adesso. Per le imprese iscritte alla Cassa Edile la partecipazione &egrave; gratuita.</p>
+        <p>Quello a cui ci si pu&ograve; iscrivere adesso.</p>
       </div>
 
       <div id="is-elenco"></div>
@@ -5706,15 +5706,17 @@ async function submitForm(formId, prefix, buildPayload, idPrefix) {
         return;
       }
       /* (28/11/2026) chiusura natalizia: dal 21/12 al 07/01 niente «a breve», si dice quando
-         si riprende. Stesse date di supabase/functions/portale-richieste/chiusura.js della
-         segreteria (la ricevuta per mail); l'ufficio lavora lun-gio, quindi si riapre lunedì 11. */
+         si riprende. Stesse date e stesso testo di supabase/functions/portale-richieste/chiusura.js
+         della segreteria (la ricevuta per mail): l'ufficio CHIUDE il 24/12 (04/12/2026, controllo
+         di coerenza: dal 21 al 23 la pagina diceva «è chiuso» e la mail «chiude il 24»);
+         l'ufficio lavora lun-gio, quindi si riapre lunedì 11. */
       const giornoRoma = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const chiusoUfficio = giornoRoma >= '2026-12-21' && giornoRoma <= '2027-01-07';
       const presaInCarico = chiusoUfficio
-        ? '<br>L\'ufficio è chiuso per le festività e la prende in carico da lunedì 11 gennaio.'
+        ? '<br>L\'ufficio resta chiuso per le festività dal 24 dicembre al 7 gennaio compresi: se non riesce prima della chiusura, la prende in carico dalla riapertura di lunedì 11 gennaio.'
         : '<br>L\'ufficio la prende in carico a breve.';
       if (chiusoUfficio) okBox.querySelectorAll('p:not(.ricevuta)').forEach((x) => {
-        x.textContent = x.textContent.replace('Sarete contattati a breve.', 'L\'ufficio è chiuso per le festività: sarete contattati dalla riapertura di lunedì 11 gennaio.');
+        x.textContent = x.textContent.replace('Sarete contattati a breve.', 'L\'ufficio resta chiuso per le festività dal 24 dicembre al 7 gennaio compresi: se non riusciamo prima della chiusura, sarete contattati dalla riapertura di lunedì 11 gennaio.');
       });
       const p = okBox.querySelector('.ricevuta') || okBox.insertBefore(
         Object.assign(document.createElement('p'), { className: 'ricevuta' }),
