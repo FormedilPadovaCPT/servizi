@@ -12,7 +12,9 @@
 //   1. la richiesta PARTA verso la cassetta, una volta sola, col tipo giusto
 //      e coi campi che il Gestionale si aspetta;
 //   2. chi ha compilato veda la conferma, e nessun errore JavaScript.
-// La cassetta è FINTA (page.route): niente arriva al database. Che la
+// La cassetta è FINTA (page.route): niente arriva al database. Dal 04/12/2026
+// applica però le regole di quella vera (contratto-cassetta.mjs): un invio che
+// il server rifiuterebbe fa fallire la prova col motivo. Che la
 // richiesta, arrivata, venga anche lavorata lo prova l'altra metà del
 // controllo, la prova vera di tutti i moduli nel Gestionale.
 //
@@ -21,6 +23,7 @@
 // dimenticandosi di provarlo.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { motivoRifiuto } from './contratto-cassetta.mjs';
 
 const SB = 'https://qcvwrgjldbdoxcfdsvkq.supabase.co';
 const oggi = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
@@ -51,16 +54,16 @@ const MODULI = [
   { tipo: 'vis', pagina: 'visita', form: 'form-visita', campi: ['ragione_sociale'] },
   { tipo: 'cons', pagina: 'consulenza', form: 'form-consulenza', campi: ['ragione_sociale'] },
   { tipo: 'att', pagina: 'attestazione', form: 'form-attestazione', campi: ['ragione_sociale'] },
-  { tipo: 'not', pagina: 'notifica', form: 'form-notifica', campi: [] },
-  { tipo: 'seg', pagina: 'segnalazione', form: 'form-segnalazione', campi: [] },
+  { tipo: 'not', pagina: 'notifica', form: 'form-notifica', campi: ['indirizzo_cantiere', 'comune_cantiere'] },
+  { tipo: 'seg', pagina: 'segnalazione', form: 'form-segnalazione', campi: ['indirizzo_cantiere', 'comune_cantiere'] },
   { tipo: 'qst', link: '?valuta=V2526-0001.abcdef123456', form: 'form-questionario', campi: ['riferimento'] },
   { tipo: 'isc', nome: 'iscrizione «mi iscrivo io»', modo: 'io', link: '?iscrizione=E2E-TEST.abcdef123456', form: 'form-iscrizione', campi: ['riferimento', 'persone', 'referente', 'email'] },
   { tipo: 'isc', nome: 'iscrizione «iscrivo altre persone»', modo: 'altri', link: '?iscrizione=E2E-TEST.abcdef123456', form: 'form-iscrizione', campi: ['riferimento', 'persone', 'referente', 'email'] },
   { tipo: 'isc', nome: 'sala', link: '?sala=E2E-TEST.abcdef123456', form: 'form-sala', campi: ['riferimento', 'persone'] },
-  { tipo: 'qev', link: '?evento=Q-E2E.abcdef123456', form: 'form-qevento', campi: [] },
-  { tipo: 'tst', link: '?test=T-E2E.abcdef123456', form: 'form-test', campi: [] },
-  { tipo: 'prs', link: '?presenza=P1-E2E.abcdef123456', form: 'form-presenza', campi: ['codice_personale'] },
-  { tipo: 'dtst', link: '?testdocente=T-E2E.abcdef123456&c=Corso&d=Docente', form: 'form-testdocente', campi: [] },
+  { tipo: 'qev', link: '?evento=Q-E2E.abcdef123456', form: 'form-qevento', campi: ['riferimento'] },
+  { tipo: 'tst', link: '?test=T-E2E.abcdef123456', form: 'form-test', campi: ['riferimento'] },
+  { tipo: 'prs', link: '?presenza=P1-E2E.abcdef123456', form: 'form-presenza', campi: ['riferimento', 'codice_personale'] },
+  { tipo: 'dtst', link: '?testdocente=T-E2E.abcdef123456&c=Corso&d=Docente', form: 'form-testdocente', campi: ['riferimento'] },
 ];
 
 /* compila un modulo come farebbe una persona: tutti i campi visibili, i
@@ -131,6 +134,14 @@ async function prepara(page, inviate, errori) {
       let corpo = null;
       try { corpo = JSON.parse(req.postData() || 'null'); } catch { corpo = req.postData(); }
       inviate.push(corpo);
+      /* le regole della cassetta vera (04/12/2026, punto B21): se la rifiuterebbe,
+         lo si registra fra gli errori e si risponde come risponderebbe lei */
+      const motivo = motivoRifiuto(corpo, (req.postData() || '').length);
+      if (motivo) {
+        errori.push(`la cassetta vera rifiuterebbe questo invio: ${motivo}`);
+        return route.fulfill({ status: 400, contentType: 'application/json',
+          body: JSON.stringify({ status: 'error', riprovabile: false, message: motivo }) });
+      }
       return route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify({ status: 'ok', progressivo: 9999, submission_id: corpo?.submission_id || 'x', email: 'ok' }) });
     }
@@ -180,6 +191,7 @@ for (const m of MODULI) {
     await page.waitForTimeout(1500);
 
     expect(inviate.length, 'una richiesta sola per un clic').toBe(1);
+    expect(errori.filter((e) => e.startsWith('la cassetta vera')), 'la cassetta vera accetterebbe l’invio').toEqual([]);
     const p = inviate[0];
     expect(p.tipo_modulo, 'tipo del modulo').toBe(m.tipo);
     expect(p.submission_id, 'ogni invio porta il suo identificativo').toBeTruthy();
