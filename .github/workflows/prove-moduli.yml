@@ -104,13 +104,22 @@ jobs:
             esito=errore
           fi
           sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
-          psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v esito="$esito" -v passati="${passati:-}" \
-            -v n_falliti="${n_falliti:-0}" -v falliti="${falliti:-}" -v run="$RUN_URL" <<'SQL'
+          cat > verdetto.sql <<'SQL'
           insert into public.s_test_automatici (suite, esito, passati, falliti, elenco_falliti, run_url)
           values ('portale', :'esito', nullif(:'passati', '')::int, :'n_falliti'::int,
                   nullif(string_to_array(:'falliti', '|'), '{}'), :'run');
           SQL
-          echo "Verdetto registrato: $esito"
+          # (05/12/2026) tre tentativi: il 05/12 le prove erano tutte verdi e il verdetto non è
+          # arrivato perché psql ha perso il collegamento (uscita 2) un minuto dopo un'altra suite
+          # che aveva scritto senza problemi. Un intoppo di rete non deve lasciare il cruscotto muto.
+          for tentativo in 1 2 3; do
+            if psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v esito="$esito" -v passati="${passati:-}" \
+                 -v n_falliti="${n_falliti:-0}" -v falliti="${falliti:-}" -v run="$RUN_URL" -f verdetto.sql; then
+              echo "Verdetto registrato: $esito"; exit 0
+            fi
+            echo "::warning::verdetto non registrato (tentativo $tentativo di 3)"; sleep 20
+          done
+          exit 1
       - name: Rapporto (solo se qualcosa non va)
         if: failure()
         uses: actions/upload-artifact@v6
