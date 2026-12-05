@@ -4509,6 +4509,13 @@
 const RICHIESTE_URL  = 'https://qcvwrgjldbdoxcfdsvkq.supabase.co/functions/v1/portale-ricevi';
 const MAX_ALLEGATO_MB = 8;
 const TEL_UFFICIO     = '049 761168';
+// (05/12/2026, controllo di coerenza C7) Le stesse tre conferme in 24 ore allo stesso indirizzo di
+// MAX_CONFERME_GIORNO in segreteria-app/supabase/functions/portale-richieste/index.ts: dalla quarta
+// richiesta la conferma non parte (il tetto serve a non far usare il modulo per mandare posta a nome
+// dell'ente), ma la richiesta arriva. Si dice qui, perché chi la aspetta non chiami per niente.
+const MAX_CONFERME_GIORNO = 3;
+const NOTA_TETTO_CONFERME = '<br>Se da questo indirizzo hai già mandato ' + MAX_CONFERME_GIORNO
+  + ' richieste nelle ultime 24 ore la conferma non parte, ma la richiesta ci è arrivata lo stesso.';
 
 // ══════════════════════════════════════════════════════
 //  COMUNI PROVINCIA DI PADOVA
@@ -5726,12 +5733,12 @@ async function submitForm(formId, prefix, buildPayload, idPrefix) {
       p.innerHTML = (!esito.progressivo && esito.inAttesa)
         ? '<strong>Richiesta ricevuta.</strong>'
           + (dove ? '<br>Il numero di pratica ti arriverà con l\'email di conferma a <strong>' + dove + '</strong>: '
-                  + 'se non arriva entro un\'ora chiamaci allo ' + TEL_UFFICIO + '.'
+                  + 'se non arriva entro un\'ora chiamaci allo ' + TEL_UFFICIO + '.' + NOTA_TETTO_CONFERME
                   : presaInCarico)
         : '<strong>Richiesta registrata'
           + (esito.progressivo ? ' con il n° ' + esito.progressivo : '') + '.</strong>'
           + (dove ? '<br>Riceverai una email di conferma a <strong>' + dove + '</strong>: '
-                  + 'se non arriva entro 15 minuti chiamaci allo ' + TEL_UFFICIO + '.' : '');
+                  + 'se non arriva entro 15 minuti chiamaci allo ' + TEL_UFFICIO + '.' + NOTA_TETTO_CONFERME : '');
       okBox.style.display = 'block';
       btn.textContent = '✓ Inviata';
       const fill = document.getElementById(ids + '-progFill');
